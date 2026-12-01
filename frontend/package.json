@@ -1,0 +1,13 @@
+{
+    "name": "fullstack-template-frontend",
+    "version": "1.0.0",
+    "private": true,
+    "description": "经费申请系统前端，零依赖静态服务器，接口转发到 Spring Boot",
+    "scripts": {
+        "dev": "node server.js",
+        "start": "node server.js"
+    },
+    "engines": {
+        "node": ">=18"
+    }
+}

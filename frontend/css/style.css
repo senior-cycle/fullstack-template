@@ -1,0 +1,35 @@
+/* 所有页面共用的样式 */
+
+table,
+th,
+td {
+    border: 1px solid #000;
+}
+
+table {
+    border-collapse: collapse;
+    margin: 20px auto;
+    text-align: center;
+}
+
+th {
+    padding: 5px 30px;
+}
+
+td {
+    padding: 5px 20px;
+}
+
+h1 {
+    margin-left: 50%;
+    white-space: nowrap;
+}
+
+label {
+    display: inline-block;
+    min-width: 70px;
+}
+
+button {
+    padding: 2px 10px;
+}
