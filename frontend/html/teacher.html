@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>teacher</title>
+</head>
+<body>
+    <h1>请输入密码</h1>
+    <label for="mima"></label><input id="mima">
+    <button type="button" id="queren">确认</button>
+    <div id="114"></div>
+  
+    <script>
+    document.getElementById('queren').onclick =  async function (e) {
+        const mima = document.getElementById('mima').value.trim()
+        const res =  await fetch('/confire', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                        password: mima
+                    })
+                })
+        const feedback = await res.json()
+        if (feedback.ok == 1) {
+            document.write(`
+            <a href="/search.html">查看申请列表</a><br>
+            <a href="/progress.html">查询订单状态</a>
+            `)
+        }else{
+            document.getElementById('114').innerHTML = `
+            <h1>密码错误${feedback.ok}</h1>
+            `
+        }
+
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>student</title>
+    <style>
+        table,th,td{
+            border: 1px solid #000;
+        }
+        table{
+            border-collapse: collapse;
+            height: 80px;
+            margin: auto;
+            text-align: center;
+        }
+        th{
+            padding: 5px 30px;
+        }
+        h1{
+            margin-left: 50%;
+        }
+    </style>
+</head>
+<body>
+    <h1>申请填写</h1>
+    <form id="apply">
+        <label for="name">姓名</label><input id="name" required><br><br>
+        <label for="cls">班级</label><input id="cls" required><br><br>
+        <label for="ID">学号</label><input id="ID" required><br><br>
+        <label for="money">申请金额</label><input type="number" id="money" min="0" step="0.01" required><br><br>
+        <label for="reason">原因</label><input id="reason"><br><br>
+        <button type="submit">我已填完</button>
+        <div id="nailong666"></div>
+        
+    </form>
+    <script>
+        document.getElementById('apply').addEventListener('submit', function handUp(x) {
+            x.preventDefault()
+
+            //ai
+            const moneyStr = document.getElementById('money').value.trim()
+            if (!/^\d+(\.\d{1,2})?$/.test(moneyStr)) {
+                document.getElementById('nailong666').innerHTML = '<p>金额最多两位小数</p>'
+                return
+            }
+
+            const data = {
+                name: document.getElementById('name').value.trim(),
+                cls : document.getElementById('cls').value.trim(),
+                id  : document.getElementById('ID').value.trim(),
+                money: Number(document.getElementById('money').value.trim()),
+                reason: document.getElementById('reason').value.trim()
+               }
+        
+            document.getElementById('nailong666').innerHTML = `
+            <table>            
+            <tr><th>姓名</th><th>班级</th><th>学号</th><th>申请金额</th><th>原因</th></tr>
+            <tr><td>${data.name}</td>
+                <td>${data.cls}</td>
+                <td>${data.id}</td>
+                <td>${data.money}</td>
+                <td>${data.reason}</td>
+            </tr>
+            </table>
+            <button type='button' id='buto'>提交</button>
+            `
+            document.getElementById('buto').onclick = async function () {
+                const res = await fetch('/apply', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                        name: data.name,
+                        cls: data.cls,
+                        id: data.id,
+                        money: data.money,
+                        reason: data.reason
+                    })
+                })
+                 
+                const result = await res.json()
+                if (result.ok) {
+                     document.write(`
+                <h1>你的申请已提交,待审核。单号${result.num}</h1>
+                `)
+                } else if(result.worn){
+                    document.write(`
+                <h1>我 们 没 钱 啦 ! ! ! ! !</h1>
+                `)
+                //ai
+                } else if (result.ok === false) {
+                    document.write(`
+                <h1>${result.message || '提交失败'}</h1>
+                `)
+            }   
+        }
+    })
+    </script>
+</body>
+</html>

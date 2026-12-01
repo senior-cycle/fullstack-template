@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>search</title>
+    <style>
+        table,th,td{
+            border: 1px solid #000;
+        }
+        table{
+            border-collapse: collapse;
+            height: 80px;
+            margin: auto;
+            text-align: center;
+        }
+        th{
+            padding: 5px 30px;
+        }
+        h1{
+            margin-left: 50%;
+        }
+    </style>
+</head>
+<body>
+    <h1>订单查看</h1>
+    <div id="message"></div>
+    
+    
+    <script>
+        async function mem() {
+    const res = await fetch('/nailong')
+    const rows = await res.json()
+
+    let html = `<table>
+        <tr><th>单号</th><th>姓名</th><th>班级</th><th>学号</th><th>金额</th><th>状态</th><th>操作</th></tr>`
+
+    for (const m of rows) {
+        html += `<tr>
+            <td>${m.no}</td>
+            <td>${m.name}</td>
+            <td>${m.cls}</td>
+            <td>${m.id}</td>
+            <td>${m.money}</td>
+            <td>${m.status}</td>
+            <td>
+                <button type="button" onclick="approve('${m.no}')">给了</button>
+                <button type="button" onclick="reject('${m.no}')">不给</button>
+            </td>
+        </tr>`
+    }
+    html += `</table>`
+    document.getElementById('message').innerHTML = html
+}
+        async function approve(no) {
+            const trueMoney = +prompt('给多少')
+    const res = await fetch('/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ no: no, decision: 'pass', trueMoney: trueMoney, why: '' })
+    })
+    const data = await res.json()
+    if (data.ok) mem()          
+}
+        async function reject(no) {
+    const reason = prompt('驳回原因')
+    if (reason === null) return         
+    const res = await fetch('/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ no: no, decision: 'reject', trueMoney: 0, why: reason })
+    })
+    await res.json()
+    mem()
+}
+        
+       /*
+       async function mem() {
+        const people = await fetch('/nailong')
+        const member = await people.json()
+        const rows = member.map(m => `
+    <tr>
+        <td>${m.name}</td>
+        <td>${m.cls}</td>
+        <td>${m.id}</td>
+        <td>${m.money}</td>
+        <td>${m.reason ?? ''}</td>
+    </tr>
+`).join('')
+        document.getElementById('message').innerHTML = `
+         <table>            
+            <tr><th>姓名</th><th>班级</th><th>学号</th><th>申请金额</th><th>原因</th></tr>
+            ${rows}
+            </table>
+             <button type='button' id="True">给了</button>
+            <button type='button' id="False">不给</button>
+
+        `
+         document.getElementById('True').onclick = async function () {
+            await document.write(`
+            <form id="Fund">
+        <label for="fundInput">批准金额</label><input id="fundInput">
+        <button id='approve' type='button'>确认</button>
+            `)
+            document.getElementById('approve').onclick = async function () {
+                const trueFund = document.getElementById('fundInput').value.trim()
+                  const ye = await fetch('/find', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                       trueMoney: trueFund,
+                       no: '',
+                       why: ''
+                    })
+                })
+                document.write(`
+            <h1>已通过</h1>
+        `) 
+            }
+        }
+        document.getElementById('False').onclick = async function () {
+            document.write(`
+
+        <label for="why">驳回原因</label><input id="why">
+        <button id='nonono' type='button'>确认</button>
+            `)
+            document.getElementById('nonono').onclick = async function () {
+                const reason = document.getElementById('why').value.trim()
+                 const why = await fetch('/find', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                       no: '',
+                       trueMoney: 0, 
+                       why: reason
+                    })
+                })
+                document.write(`
+                <h1>已驳回</h1>
+                `)
+        }
+        }
+    }*/
+    mem()
+    </script>
+</body>
+</html>

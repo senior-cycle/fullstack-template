@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>progress</title>
+    <style>
+         table,th,td{
+            border: 1px solid #000;
+        }
+        table{
+            border-collapse: collapse;
+            height: 80px;
+            margin: auto;
+            text-align: center;
+        }
+        th{
+            padding: 5px 30px;
+        }
+        h1{
+            margin-left: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div>
+    <h1>订单查看</h1>
+    <input id="searchNo" placeholder="输入单号">
+    <button type="button" id="searchBtn">查询</button>
+    <div id="message"></div>
+    </div>
+    <script>
+        document.getElementById('searchBtn').onclick = async function () {
+    const no = document.getElementById('searchNo').value.trim()
+    if (!no) return                                  
+    const res = await fetch('/nailong/' + encodeURIComponent(no))
+    const m = await res.json()
+
+    if (m.ok === false) {                            
+        document.getElementById('message').innerHTML = `<p>${m.message}</p>`
+        return
+    }
+
+    document.getElementById('message').innerHTML = `
+        <table>
+            <tr>
+                <th>单号</th><th>姓名</th><th>班级</th>
+                <th>学号</th><th>金额</th><th>状态</th><th>操作</th>
+            </tr>
+            <tr>
+                <td>${m.no}</td>
+                <td>${m.name}</td>
+                <td>${m.cls}</td>
+                <td>${m.id}</td>
+                <td>${m.money}</td>
+                <td>${m.status}</td>
+                <td>
+              
+                </td>
+            </tr>
+        </table>
+    `
+}
+    </script>
+</body>
+</html>
